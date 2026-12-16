@@ -18,21 +18,16 @@ A procurement sourcing website and operations workspace for AdidoGroup.
 
 ## Local setup
 1. Install Node.js and Wrangler: `npm install`.
-2. Create a D1 database: `npx wrangler d1 create adido-procurement-db`.
-3. Put the returned database ID in `wrangler.toml`.
-4. Apply schema: `npx wrangler d1 migrations apply adido-procurement-db --local`.
+2. The dedicated production D1 database has already been created and its initial schema applied. The database binding is configured in `wrangler.toml`.
+3. For local development, use `npm run db:local` to apply the schema to your local D1 instance.
 5. Set local secrets in `.dev.vars` (never commit this file):
    - `ADMIN_PASSWORD`
    - `ADMIN_SESSION_SECRET` (long random string)
 6. Run `npm run dev`.
 
 ## Production configuration
-1. Create a new D1 database dedicated to this project. Do not reuse databases from AdidoGroup, Adido Serve or Adido Homes.
-2. Add its ID to `wrangler.toml`.
-3. Run `npx wrangler d1 migrations apply adido-procurement-db --remote`.
-4. Set secrets:
-   - `npx wrangler secret put ADMIN_PASSWORD`
-   - `npx wrangler secret put ADMIN_SESSION_SECRET`
+1. A new D1 database dedicated to this project has already been created. It is separate from AdidoGroup, Adido Serve and Adido Homes. Its ID is configured in `wrangler.toml`, and the initial schema has been applied.
+2. Add these repository Actions secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET`.
 5. Deploy with `npm run deploy`.
 
 The Cloudflare API token used by GitHub Actions should be scoped to this account and project. Never put secrets in source code or GitHub commits.
