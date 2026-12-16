@@ -175,6 +175,8 @@ export default {
       try { return await handle(request,env); }
       catch(error) { console.error("API error",error); return json({error:"A server error occurred. Please try again."},500); }
     }
-    const assetUrl = new URL(request.url);\n    if (assetUrl.pathname === "/admin" || assetUrl.pathname === "/admin/") assetUrl.pathname = "/admin.html";\n    return env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+    const assetUrl = new URL(request.url);
+    if (assetUrl.pathname === "/admin" || assetUrl.pathname === "/admin/") assetUrl.pathname = "/admin.html";
+    return env.ASSETS.fetch(new Request(assetUrl.toString(), request));
   }
 };
