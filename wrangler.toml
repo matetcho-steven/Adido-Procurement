@@ -10,7 +10,7 @@ not_found_handling = "single-page-application"
 [[d1_databases]]
 binding = "DB"
 database_name = "adido-procurement-db"
-database_id = "REPLACE_WITH_NEW_D1_DATABASE_ID"
+database_id = "f921ecd5-8c7a-4467-bb91-ea57e9532e3c"
 migrations_dir = "migrations"
 
 [observability]
