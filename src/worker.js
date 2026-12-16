@@ -72,6 +72,10 @@ async function adminApi(request, env, url) {
       .bind(supplierId,clean(x.company_name,180),clean(x.country,100),clean(x.location,180),clean(x.contact_name,120),clean(x.phone,60),clean(x.email,180),clean(x.products,1000),clean(x.notes),now()).run();
     await audit(env,"created","supplier",supplierId); return json({ok:true,id:supplierId},201);
   }
+  if (path === "/api/admin/quotations" && request.method === "GET") {
+    const rows=await env.DB.prepare("SELECT q.id,q.reference,q.request_id,q.validity_date,q.currency,q.status,q.created_at,r.customer_name,r.product_name FROM quotations q JOIN requests r ON r.id=q.request_id ORDER BY q.created_at DESC").all();
+    return json(rows.results);
+  }
   if (path === "/api/admin/quotations" && request.method === "POST") {
     const x=await body(request);
     if(!x.request_id || !Array.isArray(x.items) || !x.items.length) return json({error:"Request and at least one item are required."},400);
@@ -171,6 +175,6 @@ export default {
       try { return await handle(request,env); }
       catch(error) { console.error("API error",error); return json({error:"A server error occurred. Please try again."},500); }
     }
-    return env.ASSETS.fetch(request);
+    const assetUrl = new URL(request.url);\n    if (assetUrl.pathname === "/admin" || assetUrl.pathname === "/admin/") assetUrl.pathname = "/admin.html";\n    return env.ASSETS.fetch(new Request(assetUrl.toString(), request));
   }
 };
