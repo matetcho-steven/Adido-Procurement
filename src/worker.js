@@ -97,6 +97,8 @@ async function adminApi(request, env, url) {
     const status=["draft","sent","approved","rejected"].includes(x.status)?x.status:null;
     if(!status) return json({error:"Invalid quotation status."},400);
     await env.DB.prepare("UPDATE quotations SET status=? WHERE id=?").bind(status,qid).run();
+    if(status==="sent") await env.DB.prepare("UPDATE requests SET status='awaiting_approval',updated_at=? WHERE id=(SELECT request_id FROM quotations WHERE id=?)").bind(now(),qid).run();
+    if(status==="approved") await env.DB.prepare("UPDATE requests SET status='order_confirmed',updated_at=? WHERE id=(SELECT request_id FROM quotations WHERE id=?)").bind(now(),qid).run();
     await audit(env,"updated","quotation",qid); return json({ok:true});
   }
   if (path === "/api/admin/orders" && request.method === "GET") {
@@ -162,7 +164,7 @@ async function handle(request, env) {
   }
   if(path.startsWith("/api/public/quotation/") && request.method==="GET") {
     const qref=path.split("/").pop();
-    const q=await env.DB.prepare("SELECT q.reference,q.validity_date,q.currency,q.status,r.customer_name FROM quotations q JOIN requests r ON r.id=q.request_id WHERE q.reference=? AND q.status IN ('sent','approved')").bind(qref).first();
+    const q=await env.DB.prepare("SELECT q.reference,q.validity_date,q.currency,q.status,q.notes,r.customer_name FROM quotations q JOIN requests r ON r.id=q.request_id WHERE q.reference=? AND q.status IN ('sent','approved')").bind(qref).first();
     if(!q) return json({error:"Quotation not found."},404);
     const items=await env.DB.prepare("SELECT description,quantity,selling_price,quantity*selling_price line_total FROM quotation_items WHERE quotation_id=(SELECT id FROM quotations WHERE reference=?)").bind(qref).all();
     return json({quotation:q,items:items.results});
